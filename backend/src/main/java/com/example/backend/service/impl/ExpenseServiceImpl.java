@@ -8,10 +8,12 @@ import com.example.backend.model.entity.User;
 import com.example.backend.repository.CategoryRepository;
 import com.example.backend.repository.ExpenseRepository;
 import com.example.backend.repository.UserRepository;
+import com.example.backend.service.CurrencyService;
 import com.example.backend.service.ExpenseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,6 +24,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
+    private final CurrencyService currencyService;
 
     @Override
     public ExpenseDto createExpense(ExpenseDto expenseDto, String email) {
@@ -30,21 +33,33 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         Category category = null;
         if (expenseDto.getCategory() != null && expenseDto.getCategory().getId() != null) {
-            category = categoryRepository.findById(expenseDto.getCategory().getId())
-                    .orElse(null);
+            category = categoryRepository.findById(expenseDto.getCategory().getId()).orElse(null);
+        }
+
+        String currency = expenseDto.getCurrency() != null ? expenseDto.getCurrency().toUpperCase() : "USD";
+        BigDecimal originalAmount = expenseDto.getAmount();
+        BigDecimal convertedAmount = originalAmount;
+        BigDecimal exchangeRate = BigDecimal.ONE;
+
+        if (!currency.equals("USD")) {
+            exchangeRate = currencyService.getRate(currency, "USD");
+            convertedAmount = originalAmount.multiply(exchangeRate).setScale(2, java.math.RoundingMode.HALF_UP);
         }
 
         Expense expense = Expense.builder()
-                .amount(expenseDto.getAmount())
+                .amount(convertedAmount)
+                .originalAmount(originalAmount)
+                .currency(currency)
+                .exchangeRate(exchangeRate)
                 .description(expenseDto.getDescription())
                 .date(expenseDto.getDate())
                 .user(user)
                 .category(category)
                 .build();
 
-        Expense savedExpense = expenseRepository.save(expense);
-        return mapToDto(savedExpense);
+        return mapToDto(expenseRepository.save(expense));
     }
+
 
     @Override
     public List<ExpenseDto> getAllExpenses(String email) {
@@ -128,6 +143,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         return ExpenseDto.builder()
                 .id(expense.getId())
                 .amount(expense.getAmount())
+                .originalAmount(expense.getOriginalAmount())
+                .currency(expense.getCurrency() != null ? expense.getCurrency() : "USD")
+                .exchangeRate(expense.getExchangeRate())
                 .description(expense.getDescription())
                 .date(expense.getDate())
                 .category(categoryDto)

@@ -1,20 +1,20 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Expenses from './pages/Expenses';
-import Budgets from './pages/Budgets';
-import Insights from './pages/Insights';
-import Layout from './components/layout/Layout';
+import { AuthProvider, useAuth } from './Context/AuthContext';
+import Login from './Pages/Login';
+import Register from './Pages/Register';
+import Dashboard from './Pages/Dashboard';
+import Expenses from './Pages/Expenses';
+import Budgets from './Pages/Budgets';
+import Insights from './Pages/Insights';
+import Reports from './Pages/Reports';
+import Score from './Pages/Score';
+import Groups from './Pages/Groups';
+import Recurring from './Pages/Recurring';
+import Layout from './Components/layout/Layout';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
-  
-  if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
-  }
-  
+  if (loading) return <div className="flex items-center justify-center min-h-screen text-gray-400">Loading...</div>;
   return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
@@ -25,16 +25,15 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          
-          <Route path="/" element={
-            <ProtectedRoute>
-              <Layout />
-            </ProtectedRoute>
-          }>
+          <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route index element={<Dashboard />} />
             <Route path="expenses" element={<Expenses />} />
             <Route path="budgets" element={<Budgets />} />
             <Route path="insights" element={<Insights />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="score" element={<Score />} />
+            <Route path="groups" element={<Groups />} />
+            <Route path="recurring" element={<Recurring />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Route>
         </Routes>

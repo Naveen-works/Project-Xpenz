@@ -14,8 +14,12 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class ExpenseDto {
     private Long id;
-    private BigDecimal amount;
+    private BigDecimal amount;         // USD-converted base amount
+    private BigDecimal originalAmount; // As entered by user
+    private String currency;           // ISO 4217 e.g. "EUR"
+    private BigDecimal exchangeRate;
     private String description;
     private LocalDate date;
     private CategoryDto category;
 }
+

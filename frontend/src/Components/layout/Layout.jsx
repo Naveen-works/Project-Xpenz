@@ -1,6 +1,6 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, Receipt, PieChart, LogOut, Wallet } from 'lucide-react';
+import { useAuth } from '../../Context/AuthContext';
+import { LayoutDashboard, Receipt, PieChart, LogOut, Wallet, Trophy, Users, RefreshCw, FileText } from 'lucide-react';
 import clsx from 'clsx';
 
 const Layout = () => {
@@ -8,16 +8,17 @@ const Layout = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  const handleLogout = () => { logout(); navigate('/login'); };
 
   const navItems = [
-    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { name: 'Expenses', path: '/expenses', icon: Receipt },
-    { name: 'Budgets', path: '/budgets', icon: Wallet },
-    { name: 'Insights', path: '/insights', icon: PieChart },
+    { name: 'Dashboard',  path: '/',          icon: LayoutDashboard },
+    { name: 'Expenses',   path: '/expenses',  icon: Receipt },
+    { name: 'Budgets',    path: '/budgets',   icon: Wallet },
+    { name: 'Recurring',  path: '/recurring', icon: RefreshCw },
+    { name: 'Groups',     path: '/groups',    icon: Users },
+    { name: 'Insights',   path: '/insights',  icon: PieChart },
+    { name: 'Score',      path: '/score',     icon: Trophy },
+    { name: 'Reports',    path: '/reports',   icon: FileText },
   ];
 
   return (
@@ -32,24 +33,21 @@ const Layout = () => {
             Xpenz
           </span>
         </div>
-        
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
-            
+            const isActive = location.pathname === item.path ||
+              (item.path !== '/' && location.pathname.startsWith(item.path));
             return (
-              <Link
-                key={item.name}
-                to={item.path}
+              <Link key={item.name} to={item.path}
                 className={clsx(
-                  'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
-                  isActive 
-                    ? 'bg-indigo-50 text-indigo-700 font-medium' 
+                  'flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-sm',
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 font-semibold'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                )}
-              >
-                <Icon size={20} className={isActive ? 'text-indigo-600' : 'text-gray-400'} />
+                )}>
+                <Icon size={18} className={isActive ? 'text-indigo-600' : 'text-gray-400'} />
                 {item.name}
               </Link>
             );
@@ -57,15 +55,13 @@ const Layout = () => {
         </nav>
 
         <div className="p-4 border-t border-gray-100">
-          <div className="mb-4 px-4 py-3 bg-gray-50 rounded-xl">
+          <div className="mb-3 px-4 py-3 bg-gray-50 rounded-xl">
             <p className="text-sm font-medium text-gray-900 truncate">{user?.name}</p>
             <p className="text-xs text-gray-500 truncate">{user?.email}</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-2 w-full text-left text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-          >
-            <LogOut size={20} />
+          <button onClick={handleLogout}
+            className="flex items-center gap-3 px-4 py-2 w-full text-left text-red-600 hover:bg-red-50 rounded-xl transition-colors text-sm">
+            <LogOut size={18} />
             Logout
           </button>
         </div>

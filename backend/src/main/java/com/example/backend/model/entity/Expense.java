@@ -22,7 +22,17 @@ public class Expense {
     private Long id;
 
     @Column(nullable = false)
-    private BigDecimal amount;
+    private BigDecimal amount; // Always stored in base currency (USD)
+
+    @Column(name = "original_amount")
+    private BigDecimal originalAmount; // Amount as entered by user
+
+    @Column(name = "currency", length = 3)
+    @Builder.Default
+    private String currency = "USD"; // ISO 4217 currency code
+
+    @Column(name = "exchange_rate")
+    private BigDecimal exchangeRate; // Rate used for conversion
 
     @Column(nullable = false)
     private String description;
@@ -44,5 +54,7 @@ public class Expense {
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        if (this.currency == null) this.currency = "USD";
     }
 }
+

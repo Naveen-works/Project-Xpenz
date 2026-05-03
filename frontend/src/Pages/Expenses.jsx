@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
-import expenseService from '../services/expenseService';
+import expenseService from '../Services/expenseService';
+import categoryService from '../Services/categoryService';
 import { Plus, Trash2, Calendar, Tag, Receipt } from 'lucide-react';
+
+const CURRENCIES = ['USD','EUR','GBP','JPY','CAD','AUD','INR','CHF','CNY','SGD','MXN','BRL'];
 
 const Expenses = () => {
   const [expenses, setExpenses] = useState([]);
@@ -11,21 +14,27 @@ const Expenses = () => {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [currency, setCurrency] = useState('USD');
+  const [categoryId, setCategoryId] = useState('');
+  const [categories, setCategories] = useState([]);
 
-  const fetchExpenses = async () => {
+  const fetchData = async () => {
     try {
-      const data = await expenseService.getAll();
-      setExpenses(data);
+      const [expensesData, categoriesData] = await Promise.all([
+        expenseService.getAll(),
+        categoryService.getAll()
+      ]);
+      setExpenses(expensesData);
+      setCategories(categoriesData);
     } catch (error) {
-      console.error('Failed to fetch expenses', error);
+      console.error('Failed to fetch data', error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line
-    fetchExpenses();
+    fetchData();
   }, []);
 
   const handleAddExpense = async (e) => {
@@ -34,22 +43,24 @@ const Expenses = () => {
       await expenseService.create({
         amount: parseFloat(amount),
         description,
-        date
+        date,
+        currency,
+        category: categoryId ? { id: parseInt(categoryId) } : null
       });
       setShowAddForm(false);
-      setAmount('');
-      setDescription('');
-      fetchExpenses();
+      setAmount(''); setDescription(''); setCurrency('USD'); setCategoryId('');
+      fetchData();
     } catch (error) {
       console.error('Failed to add expense', error);
     }
   };
 
+
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this expense?')) {
       try {
         await expenseService.delete(id);
-        fetchExpenses();
+        fetchData();
       } catch (error) {
         console.error('Failed to delete expense', error);
       }
@@ -81,23 +92,33 @@ const Expenses = () => {
           <h2 className="text-xl font-bold text-gray-900 mb-4">Add New Expense</h2>
           <form onSubmit={handleAddExpense} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Amount ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
               <input
-                type="number"
-                step="0.01"
-                required
-                value={amount}
+                type="number" step="0.01" required value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
                 placeholder="0.00"
               />
             </div>
-            <div className="md:col-span-2">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+              <select value={currency} onChange={e => setCurrency(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+              <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="">Uncategorized</option>
+                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
               <input
-                type="text"
-                required
-                value={description}
+                type="text" required value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
                 placeholder="Grocery, Rent, etc."
@@ -106,9 +127,7 @@ const Expenses = () => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
               <input
-                type="date"
-                required
-                value={date}
+                type="date" required value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
               />
