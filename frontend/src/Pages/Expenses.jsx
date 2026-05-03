@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import expenseService from '../Services/expenseService';
 import categoryService from '../Services/categoryService';
-import { Plus, Trash2, Calendar, Tag, Receipt } from 'lucide-react';
+import { Plus, Trash2, Calendar, Tag, Receipt, X } from 'lucide-react';
 
 const CURRENCIES = ['USD','EUR','GBP','JPY','CAD','AUD','INR','CHF','CNY','SGD','MXN','BRL'];
 
@@ -9,8 +9,6 @@ const Expenses = () => {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
-  
-  // Form state
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -33,18 +31,13 @@ const Expenses = () => {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { fetchData(); }, []);
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
     try {
       await expenseService.create({
-        amount: parseFloat(amount),
-        description,
-        date,
-        currency,
+        amount: parseFloat(amount), description, date, currency,
         category: categoryId ? { id: parseInt(categoryId) } : null
       });
       setShowAddForm(false);
@@ -55,9 +48,8 @@ const Expenses = () => {
     }
   };
 
-
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this expense?')) {
+    if (window.confirm('Delete this expense?')) {
       try {
         await expenseService.delete(id);
         fetchData();
@@ -68,75 +60,76 @@ const Expenses = () => {
   };
 
   if (loading) {
-    return <div className="flex h-64 items-center justify-center">Loading...</div>;
+    return (
+      <div style={{ display: 'flex', height: '60vh', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16 }}>
+        <div className="cyber-spinner" />
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontFamily: "'Space Grotesk',sans-serif", letterSpacing: '0.06em' }}>LOADING EXPENSES...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center mb-8">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Header */}
+      <div className="fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Expenses</h1>
-          <p className="text-gray-500">Manage your transactions</p>
+          <h1 className="page-title">Expenses</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: '4px 0 0' }}>
+            {expenses.length} transaction{expenses.length !== 1 ? 's' : ''} recorded
+          </p>
         </div>
-        <button 
+        <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-md shadow-indigo-200 flex items-center gap-2"
+          className={`cyber-btn ${showAddForm ? 'cyber-btn-ghost' : 'cyber-btn-cyan'}`}
         >
-          <Plus size={20} />
-          {showAddForm ? 'Cancel' : 'Add Expense'}
+          {showAddForm ? <><X size={16} /> Cancel</> : <><Plus size={16} /> Add Expense</>}
         </button>
       </div>
 
+      {/* Add Form */}
       {showAddForm && (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8 animate-in fade-in slide-in-from-top-4">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Add New Expense</h2>
-          <form onSubmit={handleAddExpense} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
-              <input
-                type="number" step="0.01" required value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
-                placeholder="0.00"
-              />
+        <div className="glass-card fade-in-up" style={{ padding: 24 }}>
+          <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', margin: '0 0 20px' }}>
+            ⚡ New Transaction
+          </h2>
+          <form onSubmit={handleAddExpense}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
+              <div>
+                <label className="cyber-label">Amount</label>
+                <input type="number" step="0.01" required value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="cyber-input" placeholder="0.00" />
+              </div>
+              <div>
+                <label className="cyber-label">Currency</label>
+                <select value={currency} onChange={e => setCurrency(e.target.value)}
+                  className="cyber-input cyber-select">
+                  {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="cyber-label">Category</label>
+                <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
+                  className="cyber-input cyber-select">
+                  <option value="">Uncategorized</option>
+                  {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="cyber-label">Description</label>
+                <input type="text" required value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="cyber-input" placeholder="Grocery, Rent…" />
+              </div>
+              <div>
+                <label className="cyber-label">Date</label>
+                <input type="date" required value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="cyber-input" />
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Currency</label>
-              <select value={currency} onChange={e => setCurrency(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none">
-                {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none">
-                <option value="">Uncategorized</option>
-                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <input
-                type="text" required value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
-                placeholder="Grocery, Rent, etc."
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-              <input
-                type="date" required value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-            <div className="md:col-span-4 flex justify-end mt-2">
-              <button 
-                type="submit"
-                className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-indigo-700 transition-colors"
-              >
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 20 }}>
+              <button type="submit" className="cyber-btn cyber-btn-cyan">
                 Save Transaction
               </button>
             </div>
@@ -144,57 +137,63 @@ const Expenses = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-gray-50 border-b border-gray-100 text-gray-500 text-sm">
-              <th className="py-4 px-6 font-medium">Description</th>
-              <th className="py-4 px-6 font-medium">Category</th>
-              <th className="py-4 px-6 font-medium">Date</th>
-              <th className="py-4 px-6 font-medium">Amount</th>
-              <th className="py-4 px-6 font-medium text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {expenses.length > 0 ? (
-              expenses.map((expense) => (
-                <tr key={expense.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                  <td className="py-4 px-6 font-medium text-gray-900">{expense.description}</td>
-                  <td className="py-4 px-6">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-sm font-medium">
-                      <Tag size={14} />
+      {/* Table */}
+      <div className="glass-card fade-in-up delay-2" style={{ padding: 0, overflow: 'hidden' }}>
+        {expenses.length > 0 ? (
+          <table className="cyber-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {expenses.map((expense) => (
+                <tr key={expense.id}>
+                  <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{expense.description}</td>
+                  <td>
+                    <span className="neon-badge neon-badge-cyan">
+                      <Tag size={11} />
                       {expense.category ? expense.category.name : 'Uncategorized'}
                     </span>
                   </td>
-                  <td className="py-4 px-6 text-gray-500 flex items-center gap-2">
-                    <Calendar size={16} />
-                    {new Date(expense.date).toLocaleDateString()}
+                  <td>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
+                      <Calendar size={14} />
+                      {new Date(expense.date).toLocaleDateString()}
+                    </span>
                   </td>
-                  <td className="py-4 px-6 font-bold text-gray-900">
+                  <td style={{ fontWeight: 700, color: '#f43f5e' }}>
                     ${Number(expense.amount).toFixed(2)}
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginLeft: 4 }}>{expense.currency}</span>
                   </td>
-                  <td className="py-4 px-6 text-right">
-                    <button 
+                  <td style={{ textAlign: 'right' }}>
+                    <button
                       onClick={() => handleDelete(expense.id)}
-                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors inline-block"
+                      className="cyber-btn cyber-btn-danger"
+                      style={{ padding: '7px 10px', borderRadius: 8 }}
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={15} />
                     </button>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5" className="py-12 text-center text-gray-500">
-                  <div className="flex flex-col items-center justify-center">
-                    <Receipt size={48} className="text-gray-300 mb-4" />
-                    <p>No expenses found. Start adding some!</p>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div style={{ padding: 60, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+            <div style={{ width: 64, height: 64, borderRadius: 16, background: 'rgba(0,212,255,0.06)', border: '1px solid rgba(0,212,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Receipt size={30} color="var(--text-muted)" />
+            </div>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No expenses found. Start adding some!</p>
+            <button onClick={() => setShowAddForm(true)} className="cyber-btn cyber-btn-cyan" style={{ marginTop: 4 }}>
+              <Plus size={15} /> Add First Expense
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

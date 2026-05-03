@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import budgetService from '../Services/budgetService';
-import { Plus, Trash2, Wallet } from 'lucide-react';
+import { Plus, Trash2, Wallet, X } from 'lucide-react';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -31,127 +31,132 @@ const Budgets = () => {
   }, [month, year]);
 
   const handleCreate = async (e) => {
-    e.preventDefault();
-    setError('');
+    e.preventDefault(); setError('');
     try {
       await budgetService.create({ amount: parseFloat(amount), month, year });
-      setAmount(''); setShowForm(false);
-      fetchBudgets();
+      setAmount(''); setShowForm(false); fetchBudgets();
     } catch (err) { setError(err.response?.data?.error || 'Failed to save budget'); }
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Delete this budget?')) {
-      await budgetService.delete(id);
-      fetchBudgets();
-    }
+    if (window.confirm('Delete this budget?')) { await budgetService.delete(id); fetchBudgets(); }
   };
 
   const totalBudget = budgets.reduce((s, b) => s + Number(b.amount), 0);
   const totalSpent  = budgets.reduce((s, b) => s + Number(b.spent || 0), 0);
   const overallPct  = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
 
+  const getPctClass = (pct) => pct >= 100 ? 'danger' : pct >= 80 ? 'warning' : '';
+  const getPctColor = (pct) => pct >= 100 ? '#f43f5e' : pct >= 80 ? '#f59e0b' : '#10b981';
+
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center mb-8">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Header */}
+      <div className="fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Budget Planner</h1>
-          <p className="text-gray-500">Set monthly limits and track your spending</p>
+          <h1 className="page-title">Budget Planner</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: '4px 0 0' }}>Set monthly limits and track spending</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <select value={month} onChange={e => setMonth(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none">
+            className="cyber-input cyber-select" style={{ width: 'auto', padding: '8px 30px 8px 12px' }}>
             {MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
           </select>
           <select value={year} onChange={e => setYear(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none">
+            className="cyber-input cyber-select" style={{ width: 'auto', padding: '8px 30px 8px 12px' }}>
             {[2023,2024,2025,2026].map(y => <option key={y} value={y}>{y}</option>)}
           </select>
-          <button onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-md shadow-indigo-200">
-            <Plus size={18} />
-            {showForm ? 'Cancel' : 'Add Budget'}
+          <button onClick={() => setShowForm(!showForm)} className={`cyber-btn ${showForm ? 'cyber-btn-ghost' : 'cyber-btn-cyan'}`}>
+            {showForm ? <><X size={15}/> Cancel</> : <><Plus size={15}/> Add Budget</>}
           </button>
         </div>
       </div>
 
+      {/* Add Form */}
       {showForm && (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-          <h2 className="font-bold text-gray-900 mb-4">Set Overall Monthly Budget</h2>
-          {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
-          <form onSubmit={handleCreate} className="flex gap-4 items-end">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Budget Amount ($)</label>
-              <input type="number" step="0.01" required value={amount} onChange={e => setAmount(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
-                placeholder="e.g. 3000" />
+        <div className="glass-card fade-in-up" style={{ padding: 24 }}>
+          <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 16px', fontSize: '1rem' }}>
+            Set Monthly Budget — {MONTHS[month - 1]} {year}
+          </h2>
+          {error && <div className="cyber-error" style={{ marginBottom: 14 }}>⚠ {error}</div>}
+          <form onSubmit={handleCreate} style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
+            <div style={{ flex: 1 }}>
+              <label className="cyber-label">Budget Amount ($)</label>
+              <input type="number" step="0.01" required value={amount}
+                onChange={e => setAmount(e.target.value)}
+                className="cyber-input" placeholder="e.g. 3000" />
             </div>
-            <button type="submit"
-              className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-indigo-700">
-              Save
-            </button>
+            <button type="submit" className="cyber-btn cyber-btn-cyan" style={{ paddingTop: 11, paddingBottom: 11 }}>Save</button>
           </form>
         </div>
       )}
 
       {/* Overall Summary */}
       {budgets.length > 0 && (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="font-bold text-gray-900">Overall — {MONTHS[month - 1]} {year}</h3>
-            <span className={`text-sm font-medium ${overallPct >= 100 ? 'text-red-600' : overallPct >= 80 ? 'text-amber-600' : 'text-green-600'}`}>
+        <div className="glass-card fade-in-up delay-1" style={{ padding: 24, borderTop: `2px solid ${overallPct >= 100 ? '#f43f5e' : overallPct >= 80 ? '#f59e0b' : '#10b981'}` }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontSize: '1rem' }}>
+              Overall — {MONTHS[month - 1]} {year}
+            </h3>
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: getPctColor(overallPct), fontFamily: "'Space Grotesk',sans-serif" }}>
               ${totalSpent.toFixed(2)} / ${totalBudget.toFixed(2)}
             </span>
           </div>
-          <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
-            <div className={`h-3 rounded-full transition-all duration-500 ${overallPct >= 100 ? 'bg-red-500' : overallPct >= 80 ? 'bg-amber-500' : 'bg-indigo-500'}`}
-              style={{ width: `${overallPct}%` }} />
+          <div className="cyber-progress-track">
+            <div className={`cyber-progress-bar ${getPctClass(overallPct)}`} style={{ width: `${overallPct}%` }} />
           </div>
-          <p className="text-xs text-gray-400 mt-1">{overallPct.toFixed(1)}% used</p>
+          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '8px 0 0', fontFamily: "'Space Grotesk',sans-serif" }}>
+            {overallPct.toFixed(1)}% utilized
+          </p>
         </div>
       )}
 
+      {/* Budget List */}
       {loading ? (
-        <div className="flex justify-center py-16 text-gray-400">Loading...</div>
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+          <div className="cyber-spinner" />
+        </div>
       ) : budgets.length === 0 ? (
-        <div className="bg-white rounded-2xl p-12 shadow-sm border border-gray-100 flex flex-col items-center text-center">
-          <div className="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
-            <Wallet size={40} className="text-indigo-400" />
+        <div className="glass-card fade-in-up" style={{ padding: 60, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 16 }}>
+          <div style={{ width: 72, height: 72, borderRadius: 20, background: 'rgba(0,212,255,0.06)', border: '1px solid rgba(0,212,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Wallet size={36} color="var(--text-muted)" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">No Budget Set</h2>
-          <p className="text-gray-500">Click "Add Budget" to set your monthly spending limit.</p>
+          <h2 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontSize: '1.2rem' }}>No Budget Set</h2>
+          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.875rem' }}>Click "Add Budget" to set your monthly spending limit.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {budgets.map(b => {
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {budgets.map((b, i) => {
             const pct = Math.min(Number(b.percentUsed) || 0, 100);
             const over = pct >= 100;
             const warn = pct >= 80;
             return (
-              <div key={b.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className="flex justify-between items-start mb-3">
+              <div key={b.id} className={`glass-card fade-in-up delay-${Math.min(i+1,5)}`} style={{ padding: 20, borderTop: `2px solid ${over ? '#f43f5e' : warn ? '#f59e0b' : 'var(--cyan)'}` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                   <div>
-                    <h4 className="font-semibold text-gray-900">{b.category ? b.category.name : 'Overall Budget'}</h4>
-                    <p className="text-xs text-gray-400">{MONTHS[b.month - 1]} {b.year}</p>
+                    <h4 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 2px', fontSize: '0.95rem' }}>
+                      {b.category ? b.category.name : 'Overall Budget'}
+                    </h4>
+                    <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, letterSpacing: '0.06em', fontFamily: "'Space Grotesk',sans-serif" }}>
+                      {MONTHS[b.month - 1]} {b.year}
+                    </p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`text-sm font-semibold ${over ? 'text-red-600' : warn ? 'text-amber-600' : 'text-green-600'}`}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ fontSize: '0.875rem', fontWeight: 700, color: getPctColor(pct), fontFamily: "'Space Grotesk',sans-serif" }}>
                       ${Number(b.spent).toFixed(2)} / ${Number(b.amount).toFixed(2)}
                     </span>
-                    <button onClick={() => handleDelete(b.id)}
-                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                      <Trash2 size={16} />
+                    <button onClick={() => handleDelete(b.id)} className="cyber-btn cyber-btn-danger" style={{ padding: '6px 8px', borderRadius: 8 }}>
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
-                <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                  <div className={`h-2.5 rounded-full transition-all duration-500 ${over ? 'bg-red-500' : warn ? 'bg-amber-500' : 'bg-indigo-500'}`}
-                    style={{ width: `${pct}%` }} />
+                <div className="cyber-progress-track">
+                  <div className={`cyber-progress-bar ${getPctClass(pct)}`} style={{ width: `${pct}%` }} />
                 </div>
-                <div className="flex justify-between text-xs text-gray-400 mt-1">
-                  <span>{pct.toFixed(1)}% used</span>
-                  <span className={over ? 'text-red-500 font-medium' : ''}>
-                    {over ? `Over by $${Math.abs(Number(b.remaining)).toFixed(2)}` : `$${Number(b.remaining).toFixed(2)} remaining`}
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: '0.72rem', fontFamily: "'Space Grotesk',sans-serif" }}>
+                  <span style={{ color: 'var(--text-muted)' }}>{pct.toFixed(1)}% used</span>
+                  <span style={{ color: over ? '#f43f5e' : 'var(--text-muted)', fontWeight: over ? 700 : 400 }}>
+                    {over ? `⚠ Over by $${Math.abs(Number(b.remaining)).toFixed(2)}` : `$${Number(b.remaining).toFixed(2)} remaining`}
                   </span>
                 </div>
               </div>

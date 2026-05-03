@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import insightService from '../Services/insightService';
-import { Lightbulb, TrendingUp, AlertTriangle, RefreshCw, Info } from 'lucide-react';
+import { Lightbulb, TrendingUp, AlertTriangle, RefreshCw, Info, Zap } from 'lucide-react';
 
 const typeConfig = {
-  WARNING:  { icon: AlertTriangle,  bg: 'bg-amber-50',  border: 'border-amber-200',  text: 'text-amber-700',  iconColor: 'text-amber-500' },
-  FORECAST: { icon: TrendingUp,     bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', iconColor: 'text-indigo-500' },
-  SUCCESS:  { icon: Lightbulb,      bg: 'bg-green-50',  border: 'border-green-200',  text: 'text-green-700',  iconColor: 'text-green-500' },
-  INFO:     { icon: Info,           bg: 'bg-blue-50',   border: 'border-blue-200',   text: 'text-blue-700',   iconColor: 'text-blue-500' },
+  WARNING:  { icon: AlertTriangle, borderColor: 'rgba(245,158,11,0.3)',  bg: 'rgba(245,158,11,0.06)',  textColor: '#fbbf24',  iconColor: '#f59e0b', label: 'WARNING' },
+  FORECAST: { icon: TrendingUp,    borderColor: 'rgba(0,212,255,0.3)',   bg: 'rgba(0,212,255,0.06)',   textColor: 'var(--cyan)',  iconColor: 'var(--cyan)', label: 'FORECAST' },
+  SUCCESS:  { icon: Lightbulb,     borderColor: 'rgba(16,185,129,0.3)',  bg: 'rgba(16,185,129,0.06)',  textColor: '#10b981', iconColor: '#10b981', label: 'SUCCESS' },
+  INFO:     { icon: Info,          borderColor: 'rgba(168,85,247,0.3)',  bg: 'rgba(168,85,247,0.06)',  textColor: 'var(--violet)', iconColor: 'var(--violet)', label: 'INFO' },
 };
 
 const Insights = () => {
@@ -25,8 +25,7 @@ const Insights = () => {
   }, []);
 
   const handleGenerate = async () => {
-    setGenerating(true);
-    setError('');
+    setGenerating(true); setError('');
     try {
       const result = await insightService.generateInsights();
       setForecast(result);
@@ -37,89 +36,110 @@ const Insights = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center mb-8">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Header */}
+      <div className="fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">AI Insights</h1>
-          <p className="text-gray-500">Gemini-powered analysis of your spending</p>
+          <h1 className="page-title">AI Insights</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: '4px 0 0' }}>Gemini-powered analysis of your spending patterns</p>
         </div>
         <button
           onClick={handleGenerate}
           disabled={generating}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-md shadow-indigo-200"
+          className="cyber-btn cyber-btn-violet"
+          style={{ opacity: generating ? 0.7 : 1 }}
         >
-          <RefreshCw size={18} className={generating ? 'animate-spin' : ''} />
+          <RefreshCw size={16} style={{ animation: generating ? 'cyberSpin 0.8s linear infinite' : 'none' }} />
           {generating ? 'Analysing...' : 'Run AI Analysis'}
         </button>
       </div>
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">{error}</div>
-      )}
+      {error && <div className="cyber-error fade-in">{error}</div>}
 
+      {/* Forecast */}
       {forecast && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Forecast Card */}
-          <div className="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-200">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                <TrendingUp size={22} />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }} className="fade-in-up">
+          {/* Forecast card */}
+          <div style={{
+            borderRadius: 16, padding: 28, position: 'relative', overflow: 'hidden',
+            background: 'linear-gradient(135deg, rgba(0,212,255,0.12), rgba(168,85,247,0.12))',
+            border: '1px solid rgba(0,212,255,0.25)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)',
+          }}>
+            {/* Background glow */}
+            <div style={{ position: 'absolute', top: -40, right: -40, width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, position: 'relative' }}>
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(0,212,255,0.15)', border: '1px solid rgba(0,212,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <TrendingUp size={20} color="var(--cyan)" />
               </div>
-              <h3 className="font-bold text-lg">Next Month Forecast</h3>
+              <div>
+                <span className="neon-badge neon-badge-cyan" style={{ marginBottom: 2 }}>AI FORECAST</span>
+                <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontSize: '0.95rem' }}>Next Month Prediction</h3>
+              </div>
             </div>
-            <p className="text-4xl font-bold mb-3">
+            <p style={{ fontSize: '2.8rem', fontWeight: 800, color: 'var(--cyan)', margin: '0 0 10px', fontFamily: "'Space Grotesk',sans-serif", textShadow: '0 0 20px rgba(0,212,255,0.4)', position: 'relative' }}>
               ${Number(forecast.forecastAmount).toFixed(2)}
             </p>
-            <p className="text-indigo-100 text-sm leading-relaxed">{forecast.forecastNarrative}</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', lineHeight: 1.6, margin: 0, position: 'relative' }}>{forecast.forecastNarrative}</p>
           </div>
 
           {/* Anomalies */}
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-            <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <AlertTriangle size={20} className="text-amber-500" /> Spending Anomalies
+          <div className="glass-card" style={{ padding: 24 }}>
+            <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 16px', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <AlertTriangle size={18} color="#f59e0b" /> Spending Anomalies
             </h3>
             {forecast.anomalies && forecast.anomalies.length > 0 ? (
-              <div className="space-y-3">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {forecast.anomalies.map((a, i) => (
-                  <div key={i} className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
-                    {a}
+                  <div key={i} style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 10, padding: '10px 14px', fontSize: '0.85rem', color: '#fbbf24', lineHeight: 1.5 }}>
+                    ⚠ {a}
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-gray-400 text-sm">No anomalies detected. Your spending looks healthy! ✅</p>
+              <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                <span style={{ fontSize: '1.5rem' }}>✅</span>
+                <p style={{ margin: '8px 0 0' }}>No anomalies detected. Your spending looks healthy!</p>
+              </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Recent Insights History */}
-      <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-        <h3 className="font-bold text-gray-900 mb-4">Insight History</h3>
+      {/* Insight History */}
+      <div className="glass-card fade-in-up delay-2" style={{ padding: 24 }}>
+        <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 20px', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Zap size={18} color="var(--cyan)" /> Insight History
+        </h3>
         {loading ? (
-          <div className="text-gray-400 text-center py-8">Loading...</div>
+          <div style={{ textAlign: 'center', padding: '40px 0' }}><div className="cyber-spinner" style={{ margin: '0 auto' }} /></div>
         ) : insights.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mb-4">
-              <Lightbulb size={32} className="text-indigo-400" />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '48px 0', gap: 14, textAlign: 'center' }}>
+            <div style={{ width: 64, height: 64, borderRadius: 16, background: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Lightbulb size={30} color="var(--violet)" />
             </div>
-            <p className="text-gray-500 max-w-sm">
-              No insights yet. Click <strong>"Run AI Analysis"</strong> above to generate your first AI-powered forecast and anomaly detection.
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', maxWidth: 320, margin: 0, lineHeight: 1.6 }}>
+              No insights yet. Click <strong style={{ color: 'var(--violet)' }}>Run AI Analysis</strong> above to generate your first AI-powered forecast.
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {insights.map((insight) => {
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {insights.map((insight, i) => {
               const cfg = typeConfig[insight.type] || typeConfig.INFO;
               const Icon = cfg.icon;
               return (
-                <div key={insight.id} className={`flex items-start gap-3 p-4 rounded-xl border ${cfg.bg} ${cfg.border}`}>
-                  <Icon size={18} className={`${cfg.iconColor} mt-0.5 flex-shrink-0`} />
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-sm ${cfg.text} leading-relaxed`}>{insight.message}</p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      {new Date(insight.createdAt).toLocaleString()}
-                    </p>
+                <div key={insight.id} className={`fade-in-up delay-${Math.min(i+1,5)}`} style={{
+                  display: 'flex', alignItems: 'flex-start', gap: 12,
+                  padding: '14px 16px', borderRadius: 10,
+                  background: cfg.bg, border: `1px solid ${cfg.borderColor}`,
+                }}>
+                  <Icon size={17} color={cfg.iconColor} style={{ marginTop: 2, flexShrink: 0 }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                      <span style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.1em', color: cfg.iconColor, fontFamily: "'Space Grotesk',sans-serif" }}>{cfg.label}</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{new Date(insight.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p style={{ fontSize: '0.875rem', color: cfg.textColor, margin: 0, lineHeight: 1.6 }}>{insight.message}</p>
                   </div>
                 </div>
               );

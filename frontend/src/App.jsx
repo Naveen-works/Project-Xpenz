@@ -14,7 +14,12 @@ import Layout from './Components/layout/Layout';
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
-  if (loading) return <div className="flex items-center justify-center min-h-screen text-gray-400">Loading...</div>;
+  if (loading) return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16, background: 'var(--bg-base)' }}>
+      <div className="cyber-spinner" />
+      <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', letterSpacing: '0.1em', fontFamily: "'Space Grotesk',sans-serif" }}>INITIALIZING XPENZ...</p>
+    </div>
+  );
   return isAuthenticated ? children : <Navigate to="/login" />;
 };
 

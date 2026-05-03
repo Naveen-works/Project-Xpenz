@@ -33,7 +33,7 @@ public class RecurringExpenseServiceImpl implements RecurringExpenseService {
     @Override
     public List<RecurringExpenseDto> getAll(String email) {
         User user = getUser(email);
-        return recurringRepo.findByUserIdAndActiveTrue(user.getId())
+        return recurringRepo.findByUserId(user.getId())
                 .stream().map(this::toDto).collect(Collectors.toList());
     }
 

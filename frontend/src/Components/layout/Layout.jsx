@@ -1,7 +1,6 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../Context/AuthContext';
-import { LayoutDashboard, Receipt, PieChart, LogOut, Wallet, Trophy, Users, RefreshCw, FileText } from 'lucide-react';
-import clsx from 'clsx';
+import { LayoutDashboard, Receipt, PieChart, LogOut, Wallet, Trophy, Users, RefreshCw, FileText, Zap } from 'lucide-react';
 
 const Layout = () => {
   const { user, logout } = useAuth();
@@ -21,55 +20,123 @@ const Layout = () => {
     { name: 'Reports',    path: '/reports',   icon: FileText },
   ];
 
+  const initials = user?.name
+    ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    : 'U';
+
   return (
-    <div className="flex h-screen bg-gray-50 text-gray-900">
+    <div style={{ display: 'flex', height: '100vh', background: 'var(--bg-base)', overflow: 'hidden' }}>
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col shadow-sm">
-        <div className="p-6 flex items-center gap-3 border-b border-gray-100">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-200">
-            X
+      <aside className="sidebar-bg" style={{ width: 240, display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+        {/* Logo */}
+        <div style={{ padding: '24px 20px 20px', borderBottom: '1px solid rgba(0,212,255,0.08)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{
+              width: 36, height: 36, borderRadius: 10,
+              background: 'linear-gradient(135deg, #0ea5e9, #00d4ff)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: '0 0 16px rgba(0,212,255,0.5)',
+              flexShrink: 0,
+            }}>
+              <Zap size={18} color="#020817" strokeWidth={2.5} />
+            </div>
+            <div>
+              <span style={{
+                fontFamily: "'Space Grotesk', sans-serif",
+                fontWeight: 700, fontSize: '1.15rem',
+                background: 'linear-gradient(135deg, #e2e8f0, #00d4ff)',
+                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}>
+                Xpenz
+              </span>
+              <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', margin: 0, letterSpacing: '0.08em', fontFamily: "'Space Grotesk',sans-serif" }}>
+                FINANCIAL OS
+              </p>
+            </div>
           </div>
-          <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-            Xpenz
-          </span>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+        {/* Nav */}
+        <nav style={{ flex: 1, padding: '12px 10px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <p style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--text-muted)', padding: '6px 14px 4px', fontFamily: "'Space Grotesk',sans-serif" }}>
+            NAVIGATION
+          </p>
+          {navItems.map((item, idx) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path ||
               (item.path !== '/' && location.pathname.startsWith(item.path));
             return (
-              <Link key={item.name} to={item.path}
-                className={clsx(
-                  'flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 text-sm',
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                )}>
-                <Icon size={18} className={isActive ? 'text-indigo-600' : 'text-gray-400'} />
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`nav-item${isActive ? ' active' : ''} slide-in-left delay-${Math.min(idx + 1, 5)}`}
+              >
+                <Icon size={17} style={{ flexShrink: 0 }} />
                 {item.name}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-100">
-          <div className="mb-3 px-4 py-3 bg-gray-50 rounded-xl">
-            <p className="text-sm font-medium text-gray-900 truncate">{user?.name}</p>
-            <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+        {/* User footer */}
+        <div style={{ padding: '12px 10px', borderTop: '1px solid rgba(0,212,255,0.08)' }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 10,
+            padding: '10px 14px', borderRadius: 10,
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.06)',
+            marginBottom: 6,
+          }}>
+            <div style={{
+              width: 32, height: 32, borderRadius: 8,
+              background: 'linear-gradient(135deg, rgba(0,212,255,0.3), rgba(168,85,247,0.3))',
+              border: '1px solid rgba(0,212,255,0.3)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '0.75rem', fontWeight: 700, color: 'var(--cyan)',
+              flexShrink: 0,
+            }}>
+              {initials}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {user?.name}
+              </p>
+              <p style={{ fontSize: '0.68rem', color: 'var(--text-muted)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {user?.email}
+              </p>
+            </div>
           </div>
-          <button onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-2 w-full text-left text-red-600 hover:bg-red-50 rounded-xl transition-colors text-sm">
-            <LogOut size={18} />
-            Logout
+          <button
+            onClick={handleLogout}
+            className="nav-item"
+            style={{
+              width: '100%', background: 'none', border: 'none', cursor: 'pointer',
+              color: 'var(--text-secondary)',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.color = '#f43f5e';
+              e.currentTarget.style.background = 'rgba(244,63,94,0.08)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.color = 'var(--text-secondary)';
+              e.currentTarget.style.background = 'none';
+            }}
+          >
+            <LogOut size={17} style={{ flexShrink: 0 }} />
+            Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto bg-gray-50/50">
-        <div className="p-8 max-w-7xl mx-auto">
+      {/* Main */}
+      <main style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-base)' }}>
+        {/* Top ambient gradient */}
+        <div style={{
+          position: 'fixed', top: 0, left: 240, right: 0, height: 200, pointerEvents: 'none', zIndex: 0,
+          background: 'radial-gradient(ellipse at 60% 0%, rgba(0,212,255,0.06) 0%, transparent 60%)',
+        }} />
+        <div style={{ position: 'relative', zIndex: 1, padding: '32px 36px', maxWidth: 1300, margin: '0 auto' }}>
           <Outlet />
         </div>
       </main>

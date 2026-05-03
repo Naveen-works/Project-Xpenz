@@ -7,6 +7,7 @@ import java.util.List;
 
 @Repository
 public interface RecurringExpenseRepository extends JpaRepository<RecurringExpense, Long> {
+    List<RecurringExpense> findByUserId(Long userId);
     List<RecurringExpense> findByUserIdAndActiveTrue(Long userId);
     List<RecurringExpense> findByDayOfMonthAndActiveTrue(Integer dayOfMonth);
 }

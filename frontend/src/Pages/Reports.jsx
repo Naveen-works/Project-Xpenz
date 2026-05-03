@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import reportService from '../Services/reportService';
-import { FileText, FileSpreadsheet, Download, AlertCircle } from 'lucide-react';
+import { FileText, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 const Reports = () => {
   const currentYear = new Date().getFullYear();
@@ -24,24 +24,25 @@ const Reports = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Reports</h1>
-        <p className="text-gray-500">Download your financial summary as PDF or Excel</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Header */}
+      <div className="fade-in-up">
+        <h1 className="page-title">Reports</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: '4px 0 0' }}>Download your financial summary as PDF or Excel</p>
       </div>
 
       {error && (
-        <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">
-          <AlertCircle size={18} className="flex-shrink-0" />
+        <div className="cyber-error fade-in" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <AlertCircle size={17} style={{ flexShrink: 0 }} />
           {error}
         </div>
       )}
 
       {/* Year Selector */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-        <label className="block text-sm font-medium text-gray-700 mb-2">Report Year</label>
+      <div className="glass-card fade-in-up delay-1" style={{ padding: 24 }}>
+        <label className="cyber-label">Report Year</label>
         <select value={year} onChange={e => setYear(Number(e.target.value))}
-          className="px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm w-48">
+          className="cyber-input cyber-select" style={{ width: 200 }}>
           {[currentYear - 2, currentYear - 1, currentYear].map(y => (
             <option key={y} value={y}>{y}</option>
           ))}
@@ -49,47 +50,80 @@ const Reports = () => {
       </div>
 
       {/* Download Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 flex flex-col items-center text-center">
-          <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mb-4">
-            <FileText size={32} className="text-red-500" />
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }} className="fade-in-up delay-2">
+        {/* PDF */}
+        <div className="glass-card" style={{ padding: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 0, borderTop: '2px solid #f43f5e' }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: 18, marginBottom: 18,
+            background: 'rgba(244,63,94,0.1)', border: '1px solid rgba(244,63,94,0.25)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 0 20px rgba(244,63,94,0.15)',
+          }}>
+            <FileText size={30} color="#f43f5e" />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-2">PDF Report</h3>
-          <p className="text-gray-500 text-sm mb-6 max-w-xs">
-            A beautifully formatted PDF with monthly summary, category breakdown, and full transaction list.
+          <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px', fontSize: '1.1rem' }}>PDF Report</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 24, maxWidth: 260, lineHeight: 1.6 }}>
+            A formatted PDF with monthly summary, category breakdown, and full transaction list.
           </p>
           <button onClick={handlePdf} disabled={loadingPdf}
-            className="flex items-center gap-2 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl font-medium transition-all shadow-md shadow-red-200">
-            <Download size={18} className={loadingPdf ? 'animate-bounce' : ''} />
+            className="cyber-btn"
+            style={{
+              background: 'linear-gradient(135deg,#e11d48,#f43f5e)', color: '#fff',
+              boxShadow: '0 4px 15px rgba(244,63,94,0.35)', opacity: loadingPdf ? 0.7 : 1,
+            }}>
+            <Download size={16} style={{ animation: loadingPdf ? 'float 0.8s ease-in-out infinite' : 'none' }} />
             {loadingPdf ? 'Generating...' : `Download PDF (${year})`}
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 flex flex-col items-center text-center">
-          <div className="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center mb-4">
-            <FileSpreadsheet size={32} className="text-green-600" />
+        {/* Excel */}
+        <div className="glass-card" style={{ padding: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 0, borderTop: '2px solid #10b981' }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: 18, marginBottom: 18,
+            background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 0 20px rgba(16,185,129,0.15)',
+          }}>
+            <FileSpreadsheet size={30} color="#10b981" />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-2">Excel Report</h3>
-          <p className="text-gray-500 text-sm mb-6 max-w-xs">
+          <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px', fontSize: '1.1rem' }}>Excel Report</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 24, maxWidth: 260, lineHeight: 1.6 }}>
             A multi-sheet Excel workbook with monthly summary, category breakdown, and all transactions.
           </p>
           <button onClick={handleExcel} disabled={loadingExcel}
-            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl font-medium transition-all shadow-md shadow-green-200">
-            <Download size={18} className={loadingExcel ? 'animate-bounce' : ''} />
+            className="cyber-btn"
+            style={{
+              background: 'linear-gradient(135deg,#059669,#10b981)', color: '#fff',
+              boxShadow: '0 4px 15px rgba(16,185,129,0.35)', opacity: loadingExcel ? 0.7 : 1,
+            }}>
+            <Download size={16} style={{ animation: loadingExcel ? 'float 0.8s ease-in-out infinite' : 'none' }} />
             {loadingExcel ? 'Generating...' : `Download Excel (${year})`}
           </button>
         </div>
       </div>
 
-      {/* Info Box */}
-      <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-6">
-        <h4 className="font-semibold text-indigo-800 mb-2">What's included in reports?</h4>
-        <ul className="text-sm text-indigo-700 space-y-1">
-          <li>✅ Total spending summary for the selected year</li>
-          <li>✅ Month-by-month spending breakdown</li>
-          <li>✅ Category-wise expense analysis</li>
-          <li>✅ Complete transaction list with dates and currencies</li>
-        </ul>
+      {/* Info */}
+      <div className="glass-card fade-in-up delay-3" style={{
+        padding: 24,
+        background: 'rgba(0,212,255,0.04)',
+        border: '1px solid rgba(0,212,255,0.12)',
+      }}>
+        <h4 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, color: 'var(--cyan)', margin: '0 0 14px', fontSize: '0.9rem', letterSpacing: '0.04em' }}>
+          WHAT'S INCLUDED IN REPORTS?
+        </h4>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            'Total spending summary for the selected year',
+            'Month-by-month spending breakdown',
+            'Category-wise expense analysis',
+            'Complete transaction list with dates and currencies',
+          ].map((item, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+              <CheckCircle2 size={15} color="var(--cyan)" style={{ flexShrink: 0 }} />
+              {item}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
